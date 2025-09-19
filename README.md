@@ -1,3 +1,6 @@
+# 📦 Sistema de Gestión de Productos - Supervisa
+Sistema backend en Laravel para gestionar clientes, productos y pedidos. Incluye API REST para integración con frontend o móviles
+
 🛠 Requerimientos del entorno
 PHP: php-7.4.19-nts-Win32-vc15-x64
 Laravel: 8.83.29
@@ -11,7 +14,7 @@ Instalar dependencias de PHP: composer install
 🛠 Creación de la base de datos
 Ingresar a mysql bash: mysql -u root -p
 Dentro de la consola de mysql: CREATE DATABASE productosSupervisa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-Diagrama de base de datos (aca mismo en el proyecto): docs\Diagrama de Base de Datos.png
+Diagrama de base de datos (aca mismo en el proyecto): docs/Diagrama de Base de Datos.png
 
 ▶️ Comandos necesarios
 Para iniciar el servidor de desarrollo: php artisan serve
@@ -19,7 +22,7 @@ Para ejecutar migraciones: php artisan migrate
 Para ejecutar seeders: php artisan db:seed
 
 🧪 Ejemplos de uso de la API 
-Url colección de postman (aca mismo en el proyecto): docs\supervisaCollection.postman_collection.json
+Url colección de postman (aca mismo en el proyecto): docs/supervisaCollection.postman_collection.json
 
 
 
