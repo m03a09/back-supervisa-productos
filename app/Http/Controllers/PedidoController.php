@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cliente;
+use App\Models\Pedido;
+use App\Models\Producto;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PedidoController extends Controller
+{
+    public function index()
+    {
+        $pedidos = Pedido::with('cliente', 'productos')->get();
+
+        return response()->json($pedidos);
+    }
+
+
+    public function store(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            if (!isset($request->cliente_id) || !is_numeric($request->cliente_id)) {
+                throw new \Exception("El campo 'cliente_id' es obligatorio y debe ser un número válido.");
+            }
+             $cliente = Cliente::find($request->cliente_id);
+             if (!$cliente) {
+                 throw new \Exception("El cliente con ID {$request->cliente_id} no existe.");
+             }
+             if (!isset($request->productos) || !is_array($request->productos) || count($request->productos) === 0) {
+                throw new \Exception("El campo 'productos' es obligatorio y debe ser un array con al menos un producto.");
+            }
+            foreach ($request->productos as $index => $item) {
+                if (!isset($item['producto_id']) || !is_numeric($item['producto_id'])) {
+                    throw new \Exception("El campo 'producto_id' es obligatorio en el producto #" . ($index + 1));
+                }
+
+                if (!isset($item['cantidad']) || !is_int($item['cantidad']) || $item['cantidad'] < 1) {
+                    throw new \Exception("El campo 'cantidad' debe ser un entero >= 1 en el producto #" . ($index + 1));
+                }
+
+                $producto = Producto::find($item['producto_id']);
+                if (!$producto) {
+                    throw new \Exception("El producto con ID {$item['producto_id']} no existe (producto #" . ($index + 1) . ")");
+                }
+
+                if ($producto->stock < $item['cantidad']) {
+                    throw new \Exception("Stock insuficiente para '{$producto->nombre}'. Disponible: {$producto->stock}, solicitado: {$item['cantidad']}");
+                }
+            }
+            $pedido = Pedido::create([
+                'cliente_id' => $request->cliente_id,
+                'total' => 0,
+            ]);
+            $total = 0;
+            foreach ($request->productos as $item) {
+                $producto = Producto::find($item['producto_id']);
+                $cantidad = $item['cantidad'];
+                $precio = $producto->precio;
+                $producto->decrement('stock', $cantidad);
+                $pedido->productos()->attach($producto->id, [
+                    'cantidad' => $cantidad,
+                    'precio_unitario' => $precio,
+                ]);
+                $total += $cantidad * $precio;
+            }
+            $pedido->update(['total' => $total]);
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Pedido creado exitosamente. Stock actualizado.',
+                'pedido' => $pedido->load('cliente', 'productos')
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json([
+                'message' => 'Error al crear el pedido',
+                'error' => $e->getMessage()
+            ], 422);
+        }
+    }
+
+    public function show(Pedido $pedido)
+    {
+        $pedido->load('cliente', 'productos');
+        return response()->json($pedido);
+    }
+
+
+    public function destroy(Pedido $pedido)
+    {
+        $pedido->productos()->detach();
+        $pedido->delete();
+        return response()->json(['message' => 'Pedido eliminado']);
+    }
+}
