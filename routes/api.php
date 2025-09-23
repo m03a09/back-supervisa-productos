@@ -23,3 +23,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::apiResource('clientes', ClienteController::class);
 Route::apiResource('productos', ProductoController::class);
 Route::apiResource('pedidos', PedidoController::class);
+Route::put('/pedidos/{id}/{estado}',[PedidoController::class,'updateEstado']);
+Route::get('/pedidos',[PedidoController::class,'verPedidosPorEstado']);
+

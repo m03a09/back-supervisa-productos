@@ -16,7 +16,8 @@ class CreatePedidosTable extends Migration
         Schema::create('pedidos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cliente_id')->constrained()->onDelete('cascade');
-            $table->decimal('total', 10, 2)->default(0); // Se calculará luego
+            $table->decimal('total', 10, 2)->default(0);
+            $table->string('estado')->default('pendiente');
             $table->timestamps();
         });
     }
