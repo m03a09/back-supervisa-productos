@@ -21,7 +21,11 @@ class ClienteController extends Controller
             'direccion' => 'required|string',
         ]);
 
-        $cliente = Cliente::create($request->all());
+        $cliente = Cliente::create([
+            'nombre' => $request->nombre,
+            'email' => $request->email,
+            'direccion' => $request->direccion,
+        ]);
 
         return response()->json([
             'message' => 'Cliente creado exitosamente',
