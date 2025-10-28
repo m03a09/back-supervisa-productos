@@ -13,6 +13,15 @@ class ClienteController extends Controller
         return response()->json($clientes);
     }
 
+    /**
+     * Create a new Cliente from validated request data and return it in a JSON response.
+     *
+     * Validates `nombre` (required, string, max 255), `email` (required, valid email, unique in `clientes`),
+     * and `direccion` (required, string). On success returns JSON with a success message and the created Cliente.
+     *
+     * @param \Illuminate\Http\Request $request Incoming request containing `nombre`, `email`, and `direccion`.
+     * @return \Illuminate\Http\JsonResponse JSON containing `message` and `cliente`; HTTP status 201.
+     */
     public function store(Request $request)
     {
         $request->validate([
